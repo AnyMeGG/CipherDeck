@@ -1,0 +1,9 @@
+<resources>
+    <color name="cd_bg">#0B1017</color>
+    <color name="cd_surface">#121B26</color>
+    <color name="cd_surface2">#182433</color>
+    <color name="cd_accent">#47D7B1</color>
+    <color name="cd_text">#EAF1F7</color>
+    <color name="cd_muted">#92A3B5</color>
+    <color name="cd_border">#263548</color>
+</resources>
