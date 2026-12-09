@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PentestDroid GeoMac</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#121821; }
+  #map { height:100%; width:100%; }
+  .leaflet-container { background:#121821; }
+  .leaflet-popup-content { font-family: monospace; font-size: 11px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // OpenStreetMap raster tiles with the required attribution.
+  var map = L.map('map').setView([0, 0], 2);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  var group = L.layerGroup().addTo(map);
+  var ready = false;
+  var pending = null;
+
+  function log(msg) {
+    try {
+      if (typeof AndroidBridge !== 'undefined' && AndroidBridge.log) AndroidBridge.log(msg);
+    } catch (e) { /* bridge absent */ }
+  }
+
+  map.whenReady(function () { ready = true; if (pending) { addMarkers(pending); pending = null; } });
+
+  // entries: [{"lat":..,"lon":..,"essid":"..","bssid":"..","hs":0|1}]
+  function addMarkers(entries) {
+    if (!ready) { pending = entries; return; }
+    group.clearLayers();
+    if (!entries || !entries.length) { log('no mapped entries'); return; }
+    entries.forEach(function (e) {
+      var color = e.hs ? '#00e676' : '#38bdf8';
+      L.circleMarker([e.lat, e.lon], {
+        radius: 7, color: color, weight: 2,
+        fillColor: color, fillOpacity: 0.35
+      }).bindPopup(
+        '<b>' + (e.essid || '&lt;hidden&gt;') + '</b><br>' + e.bssid +
+        (e.hs ? '<br>HANDSHAKE captured' : '')
+      ).addTo(group);
+    });
+    if (entries.length === 1) {
+      map.setView([entries[0].lat, entries[0].lon], 15);
+    } else {
+      var b = L.latLngBounds(entries.map(function (e) { return [e.lat, e.lon]; }));
+      map.fitBounds(b.pad(0.35));
+    }
+    log(entries.length + ' markers');
+  }
+
+  function focus(lat, lon, zoom) {
+    map.setView([lat, lon], zoom || 16);
+  }
+</script>
+</body>
+</html>

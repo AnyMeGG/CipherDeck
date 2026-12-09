@@ -1,3 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CipherDeck</string>
+    <string name="app_name">PentestDroid</string>
+    <string name="legal_warning">Authorized use only. Run every module only against systems and networks you own or have written permission to test.</string>
 </resources>

@@ -1,0 +1,10 @@
+REM PentestDroid sample - hello world demo
+REM Safe demonstration of STRING, DELAY and special keys.
+DELAY 1000
+GUI r
+DELAY 500
+STRING Hello from PentestDroid (authorized demo)
+ENTER
+DELAY 200
+STRING Layout: US - press ENTER to close
+ENTER

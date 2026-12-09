@@ -1,0 +1,9 @@
+REM PentestDroid sample - linux terminal info
+DELAY 1500
+CTRL-ALT t
+DELAY 800
+STRING uname -a; id; ip -br addr
+ENTER
+DELAY 500
+STRING exit
+ENTER

@@ -1,0 +1,14 @@
+REM PentestDroid sample - local system inventory
+REM Runs only against the machine you plug the gadget into.
+REM Verify you are authorized before executing.
+DELAY 1500
+GUI r
+DELAY 500
+STRING cmd
+ENTER
+DELAY 800
+STRING systeminfo
+ENTER
+DELAY 2000
+STRING exit
+ENTER

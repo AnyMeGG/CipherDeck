@@ -1,103 +1,149 @@
-# CipherDeck
+# PentestDroid
 
-CipherDeck is a native Android defensive-security workspace prototype. It is written in Java, uses the Android platform APIs directly, and supports a privileged Debian Trixie ARM64 chroot through the standard `su` interface exposed by Magisk or KernelSU.
+A native Android cybersecurity and penetration-testing platform. Sixteen
+integrated modules run on top of a Debian Trixie ARM64 userspace mounted
+through a **native chroot**, with direct root access via **Magisk,
+KernelSU or APatch**. No rootless fallbacks, no UML, no QEMU, no virtual
+machines, no emulated hardware — every module drives real kernel
+interfaces and real tools.
 
-**This is source code, not a prebuilt APK.** The source has not been compiled in this environment because no Android SDK or Gradle installation is present. Build it in Android Studio or with the included Gradle bootstrap script.
+Licensed under **GPLv3** (see `LICENSE`).
 
-## What is implemented
+> ⚠️ **Authorized use only.** Every active module (deauthentication, WPS,
+> HID injection, Fast Pair probing, cracking) is gated behind an
+> authorization dialog that requires a typed confirmation. You are
+> responsible for complying with the law in your jurisdiction.
 
-| Module | Implemented behavior |
-|---|---|
-| 1. Dashboard | Android/ABI/storage status, Wi-Fi/Bluetooth adapter status, root check, settings shortcuts |
-| 2. WiFi Networks | Android Wi-Fi scan cache, SSID/BSSID/RSSI/frequency/security display, connection details |
-| 3. Handshakes | Local `.cap`, `.pcap`, `.pcapng`, `.hc22000` file library, manual labels, rename and SAF export |
-| 4. WhisperPair | Timed BLE advertisement discovery with device name/address/RSSI |
-| 5. Local Network | Bounded private `/24` host discovery and common TCP service checks |
-| 6. Nmap | Fixed `-sT -sV --top-ports 100` profile for one private IPv4 target |
-| 7. Web Scanner | Single-request HTTPS security-header review |
-| 8. Metasploit | Defensive package inventory and guidance; exploit console/payload generation not included |
-| 9. HID Attacks | Static DuckyScript-like syntax linter; no HID event execution |
-| 10. USB Arsenal | Android USB host device/interface inventory |
-| 11. Arsenal | Fixed local defensive-check recipes and inventory actions |
-| 12. GeoMac | CSV export of Wi-Fi observations and KML export of user-supplied coordinates |
-| 13. MAC Changer | Read-only network-interface/MAC inventory and Android Wi-Fi settings shortcut |
-| 14. VNC Desktop | XFCE/TigerVNC package installation and localhost-only setup guidance |
-| 15. Terminal | Preset read-only Debian diagnostics; no arbitrary privileged shell input |
-| 16. Core Manager | Root check, rootfs import, chroot mount/unmount/repair, allowlisted APT packages |
+---
 
-The app deliberately does **not** implement wireless deauthentication, handshake capture, WPS PIN attacks, connected-client extraction, BLE Fast Pair account-key operations, CVE exploitation, credential attacks, Metasploit exploit execution, payload generation, USB HID injection, USB gadget impersonation, arbitrary exploit dispatch, online capture upload, or unrestricted privileged Bash. These omissions are intentional safety boundaries, not unfinished attack controls.
+## Modules (16)
 
-## Build requirements
+| # | Module | Highlights |
+|---|--------|-----------|
+| 01 | Dashboard | Root engine status, core mount state, wireless interface modes, storage, quick actions |
+| 02 | WiFi Networks | AP discovery (iw scan + airodump-ng CSV), monitor-mode control, client tracking, gated deauth test, handshake capture, WPS (reaver) |
+| 03 | Handshakes | SQLite capture library, hcxpcapngtool verification, hashcat 22000 export, local hashcat runs, OnlineHashCrack upload, share/export |
+| 04 | WhisperPair | BLE Fast Pair scanner, GATT enumeration, account keys (AES-CMAC), account-data bloom check, CVE-2025-36911 behavioral probe, HFP/SCO routing |
+| 05 | Local Network | Coroutine subnet sweep, ARP enrichment, TCP port scan with banners, TTL OS heuristics, vendor OUI lookup |
+| 06 | Nmap | Full argument builder (profiles, timing, NSE), live streaming, XML report parsing, export |
+| 07 | Web Scanner | Nuclei JSONL streaming, severity chips, finding details, JSON export, template updates |
+| 08 | Metasploit | Persistent msfconsole, module browser (filesystem index), session helpers, msfvenom payload builder |
+| 09 | HID Attacks | DuckyScript (Hak5 v1 + v3 REM_BLOCK/ATTACKMODE), US/DE/FR layouts, ConfigFS HID gadget target or local input dry-run, live logs |
+| 10 | USB Arsenal | Linux ConfigFS gadget: HID / mass storage / RNDIS / ECM / ACM, VID-PID-serial identity, disk image create + loop mount, UDC takeover |
+| 11 | Arsenal | Reusable tool database, target profiles, `{{VARIABLE}}` substitution, chroot/root dispatch, seed library, JSON import/export |
+| 12 | GeoMac | GPS BSSID tagging, OpenStreetMap (Leaflet) visualization with handshake markers, KML/CSV export |
+| 13 | MAC Changer | Randomize / keep-vendor / custom, revert permanent, link flap, persistent profiles + Magisk service.d boot script |
+| 14 | VNC Desktop | TigerVNC + XFCE in the core, integrated RFB client (raw encoding, RGB565, touch pointer, key bar) |
+| 15 | Terminal | Multi-tab live shells (root su + core bash), control-key bar (CTRL/ESC/arrows/^C/^D/^Z), paste, log export; tabs survive navigation |
+| 16 | Core Manager | Bootstrap download, ext4 image factory, mount/unmount/repair, component manager (apt + special installers), storage & kernel report |
 
-- Android Studio with a compatible Android Gradle Plugin 9.5.x installation
-- JDK 17
-- Android SDK Platform 36 and Build Tools 36.x
-- Gradle 9.6.0 (the `gradlew` bootstrapper downloads it on first use; `curl` and `unzip` are required)
+Plus **Settings** (all persistent configuration) and a global
+**Stop-all-jobs** action backed by a foreground service.
 
-The version set follows the official [AGP 9.5.0 compatibility notes](https://developer.android.com/build/releases/gradle-plugin) and the current Google Play [target API requirement](https://developer.android.com/google/play/requirements/target-sdk), which requires API 36 for new submissions from 31 August 2026.
+## Integrated toolchain
 
-From this directory:
+Aircrack-ng · Hashcat · Nmap/NSE · Nuclei · Metasploit · Hydra ·
+SearchSploit · TCPdump · DuckyScript · Linux ConfigFS · BLE/Fast Pair ·
+OpenStreetMap · ip / macchanger · Bash + APT · XFCE · Debian Trixie ARM64.
 
-```sh
-./gradlew assembleDebug
+## Native execution architecture
+
+```
+┌────────────────────────── Android ARM64 (root) ──────────────────────────┐
+│  PentestDroid app (Kotlin, single activity + 16 module fragments)       │
+│  ├─ RootShell: persistent su session, marker-delimited exit codes       │
+│  ├─ ProcessRegistry + PentestService: live job control / notification   │
+│  ├─ ChrootManager: loop-mount rootfs.img → bind proc/sys/dev/dev-pts    │
+│  │                  → bind /sdcard → chroot exec with clean env         │
+│  └─ ConfigFS/UDC, iw, ip, /proc, LocationManager, BluetoothLeScanner    │
+├────────────────────────── Debian Trixie ARM64 ───────────────────────────┤
+│  aircrack-ng · hashcat · nmap · nuclei · msf · hydra · tigervnc · xfce  │
+│  (same kernel: wireless adapters, USB gadget functions, loop devices)   │
+└───────────────────────────────────────────────────────────────────────────┘
 ```
 
-The APK, if the build succeeds, will be at:
+* **Root is required.** The app refuses active operations without a `su`
+  session and never ships a non-root fallback engine.
+* **ARM64 only** — tools are installed as native ARM64 binaries inside the
+  core; nothing is emulated.
+* Targets **Android 7.0+** (`minSdk 24`); ConfigFS gadget control and the
+  integrated VNC client work best on Android 9+.
+* Works identically under Magisk and KernelSU (both provide `su`);
+  APatch is detected as well. The MAC boot script installs into
+  `/data/adb/service.d/`, honored by both managers.
 
-```text
-app/build/outputs/apk/debug/app-debug.apk
+## Building
+
+```bash
+# Android Studio Ladybug+ or CLI with JDK 17
+./gradlew :app:assembleDebug          # APK at app/build/outputs/apk/debug/
 ```
 
-Open the `CipherDeck` directory in Android Studio for IDE sync and device deployment. There are no AndroidX or third-party runtime dependencies; the UI is built with platform views.
+* Gradle 8.7 wrapper (jar included), AGP 8.5.2, Kotlin 1.9.24.
+* `compileSdk 34`, `targetSdk 34`, `minSdk 24`.
+* Dependencies: AndroidX core/appcompat/material/recyclerview/lifecycle,
+  kotlinx-coroutines. No heavy third-party SDKs.
 
-## Root and Debian setup
+## Bootstrapping the Debian core (first run)
 
-1. Root the device using a supported root manager. CipherDeck does not unlock the bootloader, install root, or bypass SELinux.
-2. Grant the app's `su` request when the root manager asks. Root is required for chroot mounts and Debian tool execution.
-3. On a **native ARM64 Linux host**, install `debootstrap` and run:
+1. Open **Core Manager**, confirm root is granted.
+2. Obtain a Debian Trixie **ARM64** userspace, either:
+   * an **ext4 image** (img mode, default) — create one with the built-in
+     *Image Factory*, or
+   * a **rootfs tarball** (`.tar.xz`) — set *dir* mode in Settings and use
+     *Extract to dir* (needs `xz` on the device; otherwise unpack on a PC).
+   The official Debian cloud images (`cloud.debian.org`, *genericcloud /
+   generic arm64*) and the Kali NetHunter rootfs images both work; the URL
+   field in Core Manager / Settings accepts whichever you choose.
+3. Populate the image: mount it, download a base system (e.g.
+   `debootstrap` from a second Linux box, or untar a trixie rootfs into
+   `/sdcard/PentestDroid/core/`), then **Mount**.
+4. Run **APT UPDATE**, then **VERIFY ALL** and install components —
+   aircrack-ng, nmap, hcxtools, hashcat, tigervnc + xfce4, nuclei,
+   metasploit are all one-tap installs through the component manager.
+5. `nuclei -update-templates` once after install (Web Scanner button).
 
-   ```sh
-   ./scripts/build-debian-rootfs.sh
-   ```
+The core bind-mounts `/sdcard` at `/sdcard` so exports, captures and
+reports share one location with the Android side
+(`/sdcard/PentestDroid/{core,handshakes,output,msf,hid,arsenal}`).
 
-   This creates `debian-trixie-arm64.tar.gz`. The script refuses non-ARM64 hosts and does not use QEMU or emulation.
-4. Transfer the archive to the Android device.
-5. In CipherDeck, open **Core Manager → Import Debian ARM64 rootfs** and select the archive.
-6. Mount the chroot filesystems. Install defensive packages from the app's allowlist.
-7. Use **Nmap** only for hosts on networks you own or are authorised to assess.
+## Hardware notes
 
-The rootfs is extracted into app-private internal storage. Allow ample free space. Android kernel configuration, SELinux policy, mount namespaces, storage layout, and vendor ROM behavior can prevent chroot operation even when `su` works. Android 7+ is the declared minimum, but actual root/chroot/hardware feature support is device- and kernel-dependent.
+* **Monitor mode** depends on the Wi-Fi driver and, in practice, on an
+  external USB adapter that exposes monitor mode to the kernel (the same
+  requirement as every native Android pentest platform). The dashboard
+  shows per-interface modes detected through `iw`.
+* **USB gadget** functions need a kernel with ConfigFS USB support
+  (`/config/usb_gadget`); Core Manager reports available UDC controllers.
+  Applying a gadget rewrites Android's own USB configuration — the app
+  warns before doing so.
+* **Fast Pair probing** needs a BLE-capable radio; GATT writes follow the
+  Google Fast Pair service layout (0xFE2C / 0x1234 / 0x1235).
 
-## Permission behavior
+## Project layout
 
-Wi-Fi scan results are subject to Android OS restrictions and scan throttling. The app requests location permission for the Wi-Fi scan API. BLE scans use Nearby Devices on Android 12+ and location permission on older releases. Permissions are requested when a feature is used, not at first launch. The app does not request background location.
-
-## Project structure
-
-```text
-CipherDeck/
-├── app/
-│   ├── build.gradle
-│   └── src/main/
-│       ├── AndroidManifest.xml
-│       ├── java/com/cipherdeck/
-│       │   ├── MainActivity.java
-│       │   ├── RootBridge.java
-│       │   ├── CoreManager.java
-│       │   ├── NetworkAudit.java
-│       │   ├── WebAudit.java
-│       │   ├── HandshakeStore.java
-│       │   └── ScriptLinter.java
-│       └── res/values/
-├── docs/
-├── scripts/
-├── gradle/wrapper/gradle-wrapper.properties
-├── LICENSE
-├── README.md
-├── build.gradle
-└── settings.gradle
+```
+app/src/main/java/com/pentestdroid/
+├── App.kt, MainActivity.kt
+├── core/      RootShell, ChrootManager, ToolManager, PentestService,
+│              ProcessRegistry, RootCheck, Prefs/StatusBus
+├── data/      Models, Db (SQLite), ShareUtil + Uploader
+├── perm/      Permissions
+├── ui/        Ui toolkit, ConsoleView, ModuleFragment base
+└── modules/   dashboard, wifi, handshakes, whisper, lan, nmap, webscan,
+               msf, hid, usb, arsenal, geomac, macchanger, vnc, terminal,
+               coremgr, settings
+app/src/main/assets/
+├── tools.json         component registry (apt packages + verifiers)
+├── arsenal_seed.json  Arsenal seed tool library
+├── scripts/           nuclei/msf installers, XFCE start/stop
+├── web/map.html       OpenStreetMap + Leaflet page
+└── ducky/*.dd         DuckyScript samples
 ```
 
-## License
+## Legal
 
-GPL-3.0-only. See [`LICENSE`](LICENSE).
+This software is provided for **lawful security testing, research and
+education**. Operators are responsible for obtaining written authorization
+before testing any system or network. The authors accept no liability for
+misuse. GPLv3 — see `LICENSE`.

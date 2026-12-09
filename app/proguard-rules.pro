@@ -1,1 +1,6 @@
-# No custom shrinker rules are required for the starter build.
+# PentestDroid proguard rules. Application ships unminified.
+-keepattributes Signature, *Annotation*
+-keep class com.pentestdroid.core.** { *; }
+-dontwarn org.bouncycastle.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**

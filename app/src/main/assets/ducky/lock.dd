@@ -1,0 +1,4 @@
+REM PentestDroid sample - lock the target workstation
+REM Harmless demonstration of the GUI key combo.
+DELAY 1000
+GUI l
